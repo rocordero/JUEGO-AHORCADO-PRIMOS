@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ahorcado - Teoremas de Cordero</title>
+  <script src="https://www.paypal.com/sdk/js?client-id=TU_PAYPAL_CLIENT_ID&currency=USD"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --pista: #facc15;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .paywall {
+      margin-top: 16px;
+      padding: 20px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+    }
+
+    .precio-tag {
+      display: inline-block;
+      margin: 10px 0 14px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      color: #bae6fd;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 140px;
+    }
+
+    .stat span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .stat strong { font-size: 1.12rem; }
+
+    .motor-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .f-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .badge-primo { color: #fca5a5; font-weight: 700; }
+    .badge-comp { color: #86efac; font-weight: 700; }
+
+    .k-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+    }
+
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #111827;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .btn-k {
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #06202e;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-k:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .pistas-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+      font-size: 0.88rem;
+    }
+
+    .pistas-box ul { margin: 6px 0 0; padding-left: 18px; }
+
+    .arena {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .arena { grid-template-columns: 1fr; justify-items: center; }
+    }
+
+    .horca-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .horca-caption { font-size: 0.78rem; color: var(--muted); }
+
+    .casillas {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .casilla {
+      width: 44px;
+      height: 52px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .casilla.revelada { border-color: var(--ok); color: #86efac; }
+
+    .teclado {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tecla {
+      width: 40px;
+      height: 40px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tecla:disabled { opacity: 0.35; cursor: not-allowed; }
+    .tecla.acierto { background: rgba(34, 197, 94, 0.22); border-color: var(--ok); }
+    .tecla.fallo { background: rgba(239, 68, 68, 0.22); border-color: var(--err); }
+
+    .barra-acciones {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-nueva {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #06202e;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .estado-msg { font-size: 0.94rem; color: #e2e8f0; }
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="card" id="paywallCard">
+      <h1>Ahorcado - Teoremas de Cordero</h1>
+      <p class="sub">Acceso válido por <strong>2 días (48 horas)</strong> al juego matemático. Al vencer el plazo, deberás volver a comprarlo.</p>
+
+      <div class="paywall">
+        <div id="motivoAcceso">Completa el pago por PayPal para activar tu pase de 2 días.</div>
+        <div class="precio-tag">Pase de 2 días: $4.00 USD</div>
+        <div id="paypal-button-container"></div>
+      </div>
+    </section>
+
+    <section class="card oculto" id="juegoCard">
+      <h1>Ahorcado - Teoremas de Cordero</h1>
+      <p class="sub">Palabra oculta de longitud aleatoria (6 o más letras). Hasta <strong>10 usos de k</strong> por ronda; al menos un primo en <strong>F1</strong> o <strong>F2</strong> indica una letra de pista; sin primos se castiga con una pieza.</p>
+
+      <div class="hud">
+        <div class="stat"><span>Pase restante</span><strong id="hudPase">48h 00m</strong></div>
+        <div class="stat"><span>Letras (casillas)</span><strong id="hudLongitud">0</strong></div>
+        <div class="stat"><span>Piezas / Fallos</span><strong id="hudFallos">0 / 6</strong></div>
+        <div class="stat"><span>Usos de k</span><strong id="hudUsosK">0 / 10</strong></div>
+      </div>
+
+      <div class="motor-box" id="motorBox"></div>
+      <div class="f-box" id="fBox"><span><strong>F1:</strong> pendiente</span><span><strong>F2:</strong> pendiente</span></div>
+
+      <div class="k-bar">
+        <div>
+          <label for="inputK">Evaluar entero k (máximo 10 usos; al menos 1 primo indica una letra)</label>
+          <input id="inputK" type="number" value="1" />
+        </div>
+        <button class="btn-k" id="btnEvalK" type="button">Evaluar k</button>
+      </div>
+
+      <div class="pistas-box" id="pistasBox">
+        <strong>Pistas de letras desbloqueadas por primos:</strong>
+        <ul id="listaPistas"><li>Aún no has desbloqueado letras de pista con un primo.</li></ul>
+      </div>
+
+      <div class="arena">
+        <div class="horca-box">
+          <svg id="svgHorca" width="180" height="210" viewBox="0 0 180 210" aria-label="Dibujo del ahorcado">
+            <line x1="20" y1="195" x2="155" y2="195" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+            <line x1="55" y1="195" x2="55" y2="20" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+            <line x1="55" y1="20" x2="125" y2="20" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+            <line x1="125" y1="20" x2="125" y2="45" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" />
+
+            <circle id="pieza1" cx="125" cy="63" r="18" fill="none" stroke="#ef4444" stroke-width="3.5" style="display:none;" />
+            <line id="pieza2" x1="125" y1="81" x2="125" y2="132" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" style="display:none;" />
+            <line id="pieza3" x1="125" y1="96" x2="100" y2="118" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" style="display:none;" />
+            <line id="pieza4" x1="125" y1="96" x2="150" y2="118" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" style="display:none;" />
+            <line id="pieza5" x1="125" y1="132" x2="104" y2="168" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" style="display:none;" />
+            <line id="pieza6" x1="125" y1="132" x2="146" y2="168" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" style="display:none;" />
+          </svg>
+          <div class="horca-caption" id="horcaCaption">0 de 6 piezas</div>
+        </div>
+
+        <div>
+          <div class="casillas" id="casillas"></div>
+          <div class="teclado" id="teclado"></div>
+        </div>
+      </div>
+
+      <div class="barra-acciones">
+        <div class="estado-msg" id="estadoMsg">Elige una letra o evalúa un valor de k (hasta 10 veces).</div>
+        <button class="btn-nueva" id="btnNueva" type="button">Nueva ronda al azar</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PRECIO_USD = "4.00";
+    const DURACION_PASE_MS = 2 * 24 * 60 * 60 * 1000;
+    const STORAGE_KEY = "ahorcado_cordero_pase_expira";
+
+    const BANCO_PALABRAS = [
+      "ALGORITMO", "ARITMETICA", "ASINTOTA", "AXIOMA", "BINOMIO",
+      "BISECTRIZ", "CALCULO", "CARDINAL", "CATETO", "CENTESIMA",
+      "CILINDRO", "CIRCULO", "COCIENTE", "COEFICIENTE", "COMBINACION",
+      "COMPAS", "CONGRUENCIA", "CONJUNTO", "CONSTANTE", "CONVERGENCIA",
+      "COORDENADA", "COROLARIO", "COSENO", "CRITERIO", "CUADRADO",
+      "CUADRANTE", "CUADRATICA", "DECAGONO", "DECIMAL", "DEDUCCION",
+      "DEMOSTRACION", "DENOMINADOR", "DERIVADA", "DETERMINANTE", "DIAGONAL",
+      "DIAMETRO", "DIFERENCIA", "DIMENSION", "DISCRETO", "DISCRIMINANTE",
+      "DIVISIBLE", "DIVISOR", "DODECAGONO", "DOMINIO", "ECUACION",
+      "ELEMENTO", "ELIPSE", "ELIPSOIDE", "ENEAGONO", "ENTERO",
+      "EQUIVALENCIA", "ESCALAR", "ESFERA", "ESPACIO", "ESTADISTICA",
+      "ESTIMACION", "EXPONENTE", "EXPRESION", "EXTENSION", "EXTREMO",
+      "FACTORIAL", "FACTORIZACION", "FIBONACCI", "FORMULA", "FRACCION",
+      "FRACTAL", "FRECUENCIA", "FUNCION", "GEOMETRIA", "GRADIENTE",
+      "GRAFICA", "HEPTAGONO", "HEXAGONO", "HIPERBOLA", "HIPOTENUSA",
+      "HIPOTESIS", "IDENTIDAD", "IMAGINARIO", "INDUCCION", "INFINITO",
+      "INTEGRAL", "INTERSECCION", "INTERVALO", "INVERSO", "IRRACIONAL",
+      "ISOMORFISMO", "ISOSCELES", "ITERACION", "LAGRANGE", "LATITUD",
+      "LOGARITMO", "LONGITUD", "MAGNITUD", "MANTISA", "MATRIZ",
+      "MEDIANA", "MEDIATRIZ", "MILLONES", "MINIMO", "MONOMIO"
+    ];
+
+    const PRIMOS_BASE = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31];
+    const LETRAS = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+    const MAX_FALLOS = 6;
+    const MAX_USOS_K = 10;
+
+    const el = {
+      paywallCard: document.getElementById("paywallCard"),
+      juegoCard: document.getElementById("juegoCard"),
+      motivoAcceso: document.getElementById("motivoAcceso"),
+      hudPase: document.getElementById("hudPase"),
+      hudLongitud: document.getElementById("hudLongitud"),
+      hudFallos: document.getElementById("hudFallos"),
+      hudUsosK: document.getElementById("hudUsosK"),
+      motorBox: document.getElementById("motorBox"),
+      fBox: document.getElementById("fBox"),
+      inputK: document.getElementById("inputK"),
+      btnEvalK: document.getElementById("btnEvalK"),
+      listaPistas: document.getElementById("listaPistas"),
+      horcaCaption: document.getElementById("horcaCaption"),
+      casillas: document.getElementById("casillas"),
+      teclado: document.getElementById("teclado"),
+      estadoMsg: document.getElementById("estadoMsg"),
+      btnNueva: document.getElementById("btnNueva")
+    };
+
+    let juego = null;
+    let juegoInicializado = false;
+
+    function obtenerExpiracionPase() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const exp = raw ? Number(raw) : 0;
+      return Number.isFinite(exp) ? exp : 0;
+    }
+
+    function activarPaseDosDias() {
+      const expiraEn = Date.now() + DURACION_PASE_MS;
+      localStorage.setItem(STORAGE_KEY, String(expiraEn));
+      sincronizarAcceso();
+    }
+
+    function formatearRestante(ms) {
+      const totalMin = Math.max(0, Math.floor(ms / 60000));
+      const horas = Math.floor(totalMin / 60);
+      const minutos = totalMin % 60;
+      return `${horas}h ${String(minutos).padStart(2, "0")}m`;
+    }
+
+    function sincronizarAcceso() {
+      const ahora = Date.now();
+      const exp = obtenerExpiracionPase();
+      const activo = exp > ahora;
+
+      if (activo) {
+        el.paywallCard.classList.add("oculto");
+        el.juegoCard.classList.remove("oculto");
+        el.hudPase.textContent = formatearRestante(exp - ahora);
+        if (!juegoInicializado) {
+          juegoInicializado = true;
+          iniciarPartida();
+        }
+      } else {
+        el.juegoCard.classList.add("oculto");
+        el.paywallCard.classList.remove("oculto");
+        if (exp > 0) {
+          localStorage.removeItem(STORAGE_KEY);
+          el.motivoAcceso.textContent = "Tu pase de 2 días ha vencido. Vuelve a comprarlo por $4.00 USD para jugar de nuevo.";
+        } else {
+          el.motivoAcceso.textContent = "Adquiere tu pase de 2 días por $4.00 USD para acceder al juego.";
+        }
+      }
+    }
+
+    if (window.paypal && document.getElementById("paypal-button-container")) {
+      paypal.Buttons({
+        createOrder: (data, actions) => {
+          return actions.order.create({
+            purchase_units: [{
+              description: "Pase de 2 días - Ahorcado Teoremas de Cordero",
+              amount: {
+                currency_code: "USD",
+                value: PRECIO_USD
+              }
+            }]
+          });
+        },
+        onApprove: (data, actions) => {
+          return actions.order.capture().then(() => {
+            activarPaseDosDias();
+          });
+        },
+        onError: () => {
+          el.motivoAcceso.textContent = "Ocurrió un problema con el pago de PayPal. Inténtalo de nuevo.";
+        }
+      }).render("#paypal-button-container");
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function esPrimo(n) {
+      if (!Number.isFinite(n) || n < 2 || !Number.isInteger(n)) return false;
+      if (n === 2 || n === 3) return true;
+      if (n % 2 === 0 || n % 3 === 0) return false;
+      for (let i = 5; i * i <= n; i += 6) {
+        if (n % i === 0 || n % (i + 2) === 0) return false;
+      }
+      return true;
+    }
+
+    function generarMotorCordero(anterior) {
+      let b1 = randInt(2, 12);
+      let b2 = randInt(2, 12);
+      if (b2 === b1) b2 = (b2 % 11) + 2;
+      let r = randInt(1, 9);
+
+      if (anterior) {
+        if (b1 === anterior.b1) b1 = (b1 % 11) + 2;
+        if (b2 === anterior.b2 || b2 === b1) b2 = ((b2 + 1) % 11) + 2;
+        if (r === anterior.r) r = (r % 9) + 1;
+      }
+
+      let elegido = null;
+      for (let i = 0; i < 600; i++) {
+        const teorema = randInt(1, 2);
+        const u = randInt(1, 12);
+        const v = randInt(1, 10);
+        const p = PRIMOS_BASE[randInt(0, PRIMOS_BASE.length - 1)];
+        const P = teorema === 1 ? (u * u - u * v + p * v * v) : (2 * u * u + p * v * v);
+        if (esPrimo(P) && (!anterior || P !== anterior.P)) {
+          elegido = { teorema, u, v, p, P };
+          break;
+        }
+      }
+
+      if (!elegido) {
+        for (let i = 0; i < 600; i++) {
+          const teorema = randInt(1, 2);
+          const u = randInt(1, 12);
+          const v = randInt(1, 10);
+          const p = PRIMOS_BASE[randInt(0, PRIMOS_BASE.length - 1)];
+          const P = teorema === 1 ? (u * u - u * v + p * v * v) : (2 * u * u + p * v * v);
+          if (esPrimo(P)) {
+            elegido = { teorema, u, v, p, P };
+            break;
+          }
+        }
+      }
+
+      const { teorema, u, v, p, P } = elegido;
+      const A1 = b1 * b1;
+      const B1 = 2 * r * b1 - A1;
+      const C1 = r * r - r * b1 + P * A1;
+
+      const A2 = b2 * b2;
+      const B2 = -2 * r * b2 + A2;
+      const C2 = r * r - r * b2 + P * A2;
+
+      return { teorema, b1, b2, r, u, v, p, P, A1, B1, C1, A2, B2, C2 };
+    }
+
+    function elegirPalabraAleatoria() {
+      const limpias = BANCO_PALABRAS
+        .map((p) => String(p).trim().toUpperCase())
+        .filter((p) => p.length > 0);
+      const longitudes = [...new Set(limpias.map((p) => p.length))];
+      const longAzar = longitudes[randInt(0, longitudes.length - 1)];
+      const candidatas = limpias.filter((p) => p.length === longAzar);
+      return candidatas[randInt(0, candidatas.length - 1)];
+    }
+
+    function obtenerLetraDePista(palabra, letrasYaIndicadas) {
+      const ocultasNoIndicadas = [];
+      for (let i = 0; i < palabra.length; i++) {
+        const ch = palabra[i];
+        if (!juego.descubiertas[i] && !letrasYaIndicadas.has(ch)) {
+          ocultasNoIndicadas.push(ch);
+        }
+      }
+      if (ocultasNoIndicadas.length > 0) {
+        return ocultasNoIndicadas[randInt(0, ocultasNoIndicadas.length - 1)];
+      }
+
+      const ocultas = [];
+      for (let i = 0; i < palabra.length; i++) {
+        if (!juego.descubiertas[i]) ocultas.push(palabra[i]);
+      }
+      if (ocultas.length > 0) {
+        return ocultas[randInt(0, ocultas.length - 1)];
+      }
+
+      return palabra[randInt(0, palabra.length - 1)];
+    }
+
+    function verificarFinDeJuego() {
+      const gano = juego.descubiertas.every(Boolean);
+      const perdio = juego.fallos >= MAX_FALLOS;
+
+      if (gano) {
+        juego.terminada = true;
+        el.estadoMsg.textContent = `¡Ganaste! Descubriste "${juego.palabra}" (${juego.palabra.length} letras).`;
+        return true;
+      }
+      if (perdio) {
+        juego.terminada = true;
+        juego.descubiertas = Array(juego.palabra.length).fill(true);
+        el.estadoMsg.textContent = `Perdiste: el sujeto quedó ahorcado (${MAX_FALLOS}/${MAX_FALLOS} piezas). La palabra era "${juego.palabra}".`;
+        return true;
+      }
+      return false;
+    }
+
+    function iniciarPartida() {
+      const anterior = juego ? juego.motor : null;
+      const motor = generarMotorCordero(anterior);
+      const palabra = elegirPalabraAleatoria();
+      juego = {
+        motor,
+        ultimoF: null,
+        palabra,
+        descubiertas: Array(palabra.length).fill(false),
+        letrasPista: [],
+        letrasPistaSet: new Set(),
+        usadas: new Set(),
+        fallos: 0,
+        usosK: 0,
+        terminada: false
+      };
+      el.inputK.value = "1";
+      el.estadoMsg.textContent = `Ronda iniciada: palabra oculta aleatoria de ${palabra.length} letras (hasta ${MAX_USOS_K} usos de k).`;
+      renderizar();
+    }
+
+    function aplicarLetra(letra) {
+      if (!juego || juego.terminada || juego.usadas.has(letra)) return;
+      juego.usadas.add(letra);
+
+      let acerto = false;
+      for (let i = 0; i < juego.palabra.length; i++) {
+        if (juego.palabra[i] === letra) {
+          juego.descubiertas[i] = true;
+          acerto = true;
+        }
+      }
+
+      if (acerto) {
+        el.estadoMsg.textContent = `¡Acierto! La letra "${letra}" aparece en la palabra.`;
+      } else {
+        juego.fallos += 1;
+        el.estadoMsg.textContent = `Fallo con "${letra}": se agregó una pieza al ahorcado (${juego.fallos}/${MAX_FALLOS}).`;
+      }
+
+      verificarFinDeJuego();
+      renderizar();
+    }
+
+    function evaluarK() {
+      if (!juego || juego.terminada) return;
+      if (juego.usosK >= MAX_USOS_K) {
+        el.estadoMsg.textContent = `Ya agotaste el límite de ${MAX_USOS_K} usos de k en esta ronda.`;
+        renderizar();
+        return;
+      }
+
+      const k = Number(el.inputK.value);
+      if (!Number.isInteger(k)) {
+        el.estadoMsg.textContent = "Ingresa un número entero válido para k.";
+        return;
+      }
+
+      juego.usosK += 1;
+      juego.motor = generarMotorCordero(juego.motor);
+      const { A1, B1, C1, A2, B2, C2 } = juego.motor;
+      const F1 = (A1 * k + B1) * k + C1;
+      const F2 = (A2 * k + B2) * k + C2;
+      const p1 = esPrimo(F1);
+      const p2 = esPrimo(F2);
+      juego.ultimoF = { k, F1, F2, p1, p2 };
+
+      el.inputK.value = String(k + 1);
+
+      if (p1 || p2) {
+        const letraPista = obtenerLetraDePista(juego.palabra, juego.letrasPistaSet);
+        juego.letrasPistaSet.add(letraPista);
+        juego.letrasPista.push(letraPista);
+        el.estadoMsg.textContent =
+          `¡Al menos un primo con k = ${k} (uso ${juego.usosK}/${MAX_USOS_K})! F1 = ${F1} (${p1 ? "Primo" : "Compuesto"}), ` +
+          `F2 = ${F2} (${p2 ? "Primo" : "Compuesto"}). Pista: la palabra contiene la letra "${letraPista}".`;
+      } else {
+        juego.fallos += 1;
+        el.estadoMsg.textContent =
+          `Castigo: ningún primo con k = ${k} (F1 = ${F1}, F2 = ${F2}). ` +
+          `Se agregó una pieza al ahorcado (${juego.fallos}/${MAX_FALLOS}, uso ${juego.usosK}/${MAX_USOS_K}).`;
+      }
+
+      verificarFinDeJuego();
+      renderizar();
+    }
+
+    function renderizarHorca() {
+      for (let i = 1; i <= 6; i++) {
+        const piezaEl = document.getElementById(`pieza${i}`);
+        if (piezaEl) {
+          piezaEl.style.display = i <= juego.fallos ? "inline" : "none";
+        }
+      }
+      el.horcaCaption.textContent = `${juego.fallos} de ${MAX_FALLOS} piezas`;
+    }
+
+    function renderizar() {
+      const m = juego.motor;
+      const formula = m.teorema === 1 ? "u^2 - uv + pv^2" : "2u^2 + pv^2";
+      el.motorBox.innerHTML =
+        `<span><strong>Motor actual:</strong></span>` +
+        `<span>b1 = <strong>${m.b1}</strong></span>` +
+        `<span>b2 = <strong>${m.b2}</strong></span>` +
+        `<span>r = <strong>${m.r}</strong></span>` +
+        `<span>u = <strong>${m.u}</strong></span>` +
+        `<span>v = <strong>${m.v}</strong></span>` +
+        `<span>p = <strong>${m.p}</strong></span>` +
+        `<span>P (${formula}) = <strong>${m.P} (primo)</strong></span>`;
+
+      if (!juego.ultimoF) {
+        el.fBox.innerHTML = `<span><strong>F1:</strong> pendiente</span><span><strong>F2:</strong> pendiente</span>`;
+      } else {
+        const { k, F1, F2, p1, p2 } = juego.ultimoF;
+        el.fBox.innerHTML =
+          `<span><strong>k = ${k}:</strong></span>` +
+          `<span><strong>F1 = ${F1}</strong> <span class="${p1 ? "badge-primo" : "badge-comp"}">(${p1 ? "Primo" : "Compuesto"})</span></span>` +
+          `<span><strong>F2 = ${F2}</strong> <span class="${p2 ? "badge-primo" : "badge-comp"}">(${p2 ? "Primo" : "Compuesto"})</span></span>`;
+      }
+
+      el.hudLongitud.textContent = `${juego.palabra.length} letras`;
+      el.hudFallos.textContent = `${juego.fallos} / ${MAX_FALLOS}`;
+      el.hudUsosK.textContent = `${juego.usosK} / ${MAX_USOS_K}`;
+
+      el.btnEvalK.disabled = juego.terminada || juego.usosK >= MAX_USOS_K;
+
+      if (juego.letrasPista.length === 0) {
+        el.listaPistas.innerHTML = "<li>Aún no has desbloqueado letras de pista con un primo.</li>";
+      } else {
+        el.listaPistas.innerHTML = juego.letrasPista
+          .map((l, idx) => `<li>Pista ${idx + 1}: contiene la letra <strong>${l}</strong></li>`)
+          .join("");
+      }
+
+      renderizarHorca();
+
+      el.casillas.innerHTML = "";
+      for (let i = 0; i < juego.palabra.length; i++) {
+        const div = document.createElement("div");
+        const visible = juego.descubiertas[i];
+        div.className = "casilla" + (visible ? " revelada" : "");
+        div.textContent = visible ? juego.palabra[i] : "";
+        el.casillas.appendChild(div);
+      }
+
+      el.teclado.innerHTML = "";
+      for (const letra of LETRAS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tecla";
+        btn.textContent = letra;
+        const usada = juego.usadas.has(letra);
+        btn.disabled = juego.terminada || usada;
+        if (usada) {
+          const estaba = juego.palabra.includes(letra);
+          btn.classList.add(estaba ? "acierto" : "fallo");
+        }
+        btn.addEventListener("click", () => aplicarLetra(letra));
+        el.teclado.appendChild(btn);
+      }
+    }
+
+    el.btnEvalK.addEventListener("click", evaluarK);
+    el.inputK.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") evaluarK();
+    });
+    el.btnNueva.addEventListener("click", iniciarPartida);
+
+    sincronizarAcceso();
+    setInterval(sincronizarAcceso, 30000);
+  </script>
+</body>
+</html>
